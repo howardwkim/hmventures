@@ -1,58 +1,78 @@
-# One-time setup: Buffer for TikTok
+# Setting up Buffer
 
-Do this once and `buffer-adapter.md` works from then on. Written to be handed to
-your Claude Code agent — the steps marked **[you]** need a human; everything else
-the agent does.
+One-time setup. Once it's done, the social-post skill can publish through Buffer
+to any account you've connected there.
 
-## What's changing and why
+---
 
-TikTok posting moves off WoopSocial onto Buffer. WoopSocial (like Zernio) fails
-on TikTok by falling back to the TikTok Creator Inbox, where the video loses its
-caption. Buffer publishes TikTok directly. **Everything else — LinkedIn,
-Facebook, Instagram, X, etc. — stays on WoopSocial exactly as before.** The
-social-post skill routes automatically; you don't have to think about it.
+## Part 1 — What this is and why it works this way
 
-Two new pieces make it work:
+**Read this once; the steps are in Part 2.**
 
-1. **Buffer's official MCP server** — how the agent talks to Buffer.
-2. **A media bucket (Cloudflare R2, on Howard's account)** — Buffer doesn't
-   accept file uploads; it fetches media from a public URL when the post goes
-   out. The bucket provides that URL. Files auto-delete after 30 days.
+**What you're getting.** Buffer becomes a publishing backend for the social-post
+skill. Buffer supports Bluesky, Facebook, Google Business Profile, Instagram,
+LinkedIn, Mastodon, Pinterest, Threads, TikTok, X and YouTube — so anything you
+connect in Buffer, the skill can post to.
 
-## Prerequisites
+**Buffer costs money per channel.** The Free plan covers 3 channels and holds 10
+scheduled posts per channel at a time (a slot frees up each time a post goes out).
+Essentials is about $5 per channel per month and removes the scheduling cap. So
+the bill scales with how many accounts you connect, not how much you post.
 
-- **[you]** A Buffer account (buffer.com) with the TikTok channel connected.
-  Free plan works to start: 3 channels, 10 queued posts per channel at a time.
-  If the queue needs to run deeper, Essentials is ~$5/channel/month.
-- **[you]** Three values from Howard (sent privately — they are credentials):
-  - `MIHO_R2_ACCESS_KEY_ID`
-  - `MIHO_R2_SECRET_ACCESS_KEY`
-  - `MIHO_R2_ENDPOINT` (looks like `https://<id>.r2.cloudflarestorage.com`)
+**Why there's a second piece for media.** Buffer will not accept a video or image
+uploaded directly. Instead it takes a web address for the file and goes and
+fetches it *at the moment the post publishes* — which, for something sitting in
+your queue, can be days after you created it. That means the file has to be
+sitting somewhere public and stable the whole time. A Google Drive or Dropbox
+share link does not work for this (they ask the visitor to sign in), and neither
+does a file on your own computer.
 
-  Same `.env` setup you already did for the ai-visibility-audit skill's Apify and
-  OpenAI keys — nothing new to learn.
-- `uv` (the Python runner). If missing, install it (Windows PowerShell):
-  ```powershell
-  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-  ```
+So Howard set up storage on his Cloudflare account for this. You get keys to it,
+a small script puts your video there and hands Buffer the address, and the file
+is deleted automatically after 30 days. **That 30-day window is the reason you
+can't schedule a post more than a month out** — Buffer would go looking for the
+file on publish day and find nothing.
 
-## Step 1 — connect the Buffer MCP
+**What Howard is and isn't doing.** He's wiring up the Buffer integration — the
+skill, the media storage, these instructions. Connecting your accounts in Buffer,
+deciding what moves over and when, and any cleanup on the old service is yours.
+
+---
+
+## Part 2 — The steps
+
+Steps marked **[you]** need a human. The rest, Claude Code can do.
+
+### Step 1 — Create your Buffer account and connect your channels **[you]**
+
+1. Sign up at [buffer.com](https://buffer.com).
+2. Connect the social accounts you want to post to.
+3. Decide your plan: Free is fine for trying it (3 channels, 10 queued posts per
+   channel). Beyond that, Essentials at ~$5/channel/month.
+
+Nothing below works until at least one channel is connected here.
+
+### Step 2 — Connect Buffer to Claude Code
+
+In a terminal:
 
 ```
 claude mcp add --transport http buffer https://mcp.buffer.com/mcp
 ```
 
-Then, inside a Claude Code session, run `/mcp` and complete the sign-in for
-`buffer` in the browser **[you]** (log in with the Buffer account). The server
-must be registered under the name `buffer` so its tools appear as
-`mcp__buffer__*` — the adapter refers to them by those names.
+Then start Claude Code, run `/mcp`, and finish the sign-in for **buffer** in the
+browser that opens **[you]** — log in with the Buffer account from Step 1.
 
-Verify: `mcp__buffer__list_channels` returns the TikTok channel.
+The name `buffer` in that command matters; the skill looks for it by that name.
 
-## Step 2 — save the R2 keys
+To check it worked, ask Claude Code to list your Buffer channels. The accounts you
+connected in Step 1 should come back.
 
-In this skill's folder, copy **`.env.example`** to **`.env`** and paste the three
-values after the `=` signs:
+### Step 3 — Save the media storage keys
+
+Howard sends you three values privately. In **this folder** (the `social-post`
+skill folder), make a copy of the file `.env.example` and name the copy `.env`.
+Open it and paste each value after its `=` sign:
 
 ```
 MIHO_R2_ACCESS_KEY_ID=...
@@ -60,33 +80,44 @@ MIHO_R2_SECRET_ACCESS_KEY=...
 MIHO_R2_ENDPOINT=https://....r2.cloudflarestorage.com
 ```
 
-`.env` is gitignored, so it stays local. Never paste these into chat or commit them.
+Save it. These are passwords — don't paste them into a chat window, email them
+around, or put them in a shared folder. The `.env` file stays on your computer and
+won't get uploaded anywhere by the skill.
 
-## Step 3 — smoke-test the media upload
+(This is the same thing you did for the AI visibility audit skill with the Apify
+and OpenAI keys.)
 
-From the plugin's `skills/social-post/` directory:
+### Step 4 — Test the media upload
+
+From this folder, in a terminal:
 
 ```
-uv run scripts/r2-publish.py <any small image or video>
+uv run scripts/r2-publish.py <path to any small image or video>
 ```
 
-It prints a `https://pub-....r2.dev/...` URL on stdout. Open that URL in a
-browser — the file should load directly. If it does, media hosting works
-end-to-end.
+It prints a web address ending in `.r2.dev`. Open that address in a browser — the
+file should load. That means media hosting works end to end.
 
-## Step 4 — first real post
+If `uv` isn't installed, install it first (Windows PowerShell):
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
 
-Use the social-post skill as usual ("post this to TikTok..."). The skill reads
-`buffer-adapter.md` and routes TikTok through Buffer. There is no sandbox on
-this backend, so the agent will show you the exact caption + media + timing for
-a yes before creating anything.
+### Step 5 — Post something
 
-## Troubleshooting
+Use the skill normally: "post this to [platform]…". Because there's no test mode
+on Buffer, Claude will show you the exact caption, media and timing and wait for a
+yes before creating anything. Start with a draft or a scheduled post rather than
+publishing live.
 
-| Symptom | Cause |
+---
+
+## If something breaks
+
+| What you see | What it means |
 |---|---|
-| `not set: MIHO_R2_...` from r2-publish.py | Step 2 not done — `.env` missing, in the wrong folder, or a value left blank |
-| `mcp__buffer__*` tools missing | Step 1 not done, or the server was registered under a different name |
-| Buffer error mentioning limits | Free-plan queue cap (10 per channel) or 3,000 requests/30 days — free up slots or upgrade |
-| Post created but media missing when it publishes | The media URL expired or wasn't public. Only use r2-publish.py URLs (≤30 days out) or durable public hosting — never Drive/Dropbox links |
-| Credentials rejected on upload | The key values or endpoint were mistyped — re-check with Howard; he can also revoke/reissue the token |
+| Claude can't find your Buffer channels | Step 2 didn't finish, or the connection was added under a different name than `buffer` |
+| `not set: MIHO_R2_...` | Step 3 — the `.env` file is missing, is in the wrong folder, is still named `.env.example`, or a value was left blank |
+| An error about limits or plan | Buffer's Free plan caps: 3 channels, 10 queued posts per channel, 3,000 requests per 30 days. Let a queued post go out, or upgrade |
+| A post published but the video/image is missing | The media address expired. Only use addresses from `r2-publish.py`, and don't schedule more than 30 days ahead |
+| The keys are rejected on upload | A value was mistyped — recheck with Howard, who can also issue new ones |
