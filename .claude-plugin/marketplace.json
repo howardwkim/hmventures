@@ -8,7 +8,7 @@
     {
       "name": "social-post",
       "source": "./plugins/social-post",
-      "description": "Create and publish a social media post from a file or inline content. Picks accounts, fills required fields, confirms it actually went live. woopsocial backend behind a swappable adapter."
+      "description": "Create and publish a social media post from a file or inline content. Picks accounts, fills required fields, confirms it actually went live. Swappable adapters: woopsocial for most platforms, Buffer (MCP) for TikTok."
     },
     {
       "name": "content-discovery",
@@ -23,7 +23,7 @@
     {
       "name": "miho-blog-post",
       "source": "./plugins/miho-blog-post",
-      "description": "Publish, unpublish, or fix an article on the MiHO Partners blog at mihopartners.com/blog. Converts finished writing in any format into the site's article format, previews it, checks it builds, pushes, and confirms it went live. Publishing only — it never edits the author's words."
+      "description": "Publish, unpublish, or fix an article on the MiHO Partners blog at mihopartners.com/blog. Converts finished writing in any format into the site's article format, previews it, checks it builds, pushes, and confirms it went live. Publishing only \u2014 it never edits the author's words."
     }
   ]
 }
