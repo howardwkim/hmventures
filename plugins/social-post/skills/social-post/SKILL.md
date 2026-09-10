@@ -1,15 +1,20 @@
 ---
 name: social-post
-description: Create and publish a social media post from a file or inline content. Use when the user says "post this", "create a post", "upload to social", "post to LinkedIn/X/Instagram/etc", "share this on social", "schedule a post", or "/social-post". Drives the whole flow — picks accounts, fills required fields, confirms it actually went live. Backend (woopsocial) lives behind a swappable adapter.
+description: Create and publish a social media post from a file or inline content. Use when the user says "post this", "create a post", "upload to social", "post to LinkedIn/X/Instagram/TikTok/etc", "share this on social", "schedule a post", or "/social-post". Drives the whole flow — picks accounts, fills required fields, confirms it actually went live. Backends live behind swappable adapters (woopsocial for most platforms, Buffer for TikTok).
 ---
 
 # social-post
 
 Take content the user hands you (a file path or inline text, optionally media) and get it published to their social accounts — confirmed live, not just submitted.
 
-This skill is **backend-agnostic by construction**. The orchestration below speaks in abstract verbs. Exactly one file maps those verbs to the live backend:
+This skill is **backend-agnostic by construction**. The orchestration below speaks in abstract verbs. Adapter files map those verbs to the live backends — pick the adapter by platform, then read it before doing anything:
 
-**Active adapter: `woopsocial-adapter.md` (read it before doing anything).**
+| Target platform | Adapter |
+|---|---|
+| **TikTok** | `buffer-adapter.md` (one-time setup: `SETUP-buffer.md`) |
+| Everything else | `woopsocial-adapter.md` |
+
+A post that targets TikTok *and* other platforms is two posts — one per adapter; say so when splitting.
 
 To swap backends later, you rewrite *only* the adapter file. Never put a backend's tool names or API details in this file.
 
@@ -71,5 +76,5 @@ Never report success on submission alone. `confirm(postId, mode)`:
 End with a short result block: per-account outcome, the postId, and — for anything failed/pending — the next action.
 
 ## Notes
-- Test without touching real platforms: the adapter exposes a sandbox target (`WOOPTEST`) that runs the full pipeline but publishes nowhere. Use it when validating this skill or a config change.
+- Test without touching real platforms: the woopsocial adapter exposes a sandbox target (`WOOPTEST`) that runs the full pipeline but publishes nowhere. Use it when validating this skill or a config change. The buffer adapter has **no** sandbox and no dry-run — it compensates by echoing the exact post for a yes before creating anything.
 - If targets, project IDs, or default account sets start needing to be remembered across runs, that's a config file — propose one then; don't build it speculatively.
