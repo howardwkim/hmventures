@@ -20,7 +20,7 @@ When invoked, run this pipeline. Scripts are Python 3 **stdlib only**. Output �
 (Default market is US; default engines are Google AI Overview + ChatGPT + Perplexity.)
 
 ## 0 — Token check (and first-run setup)
-Hybrid sourcing (cost optimization added 2026-08-03): AI Overview + Perplexity run through Apify; ChatGPT runs through OpenAI's own Responses API (`gpt-5.6` + `web_search` tool) directly — far cheaper than Apify's chatgpt-result-scraped add-on (~$0.03-0.04/query vs ~$0.08+/event).
+Hybrid sourcing (cost optimization added 2026-08-03): AI Overview + Perplexity run through Apify; ChatGPT runs through OpenAI's own Responses API (`gpt-6.2-sol` + `web_search` tool) directly — ~$0.08/query (one test query, 2026-12-24) vs ~$0.08+/event for Apify's chatgpt-result-scraped add-on.
 Needs both `APIFY_TOKEN` and `OPENAI_API_KEY`, from env vars, this skill's `.env`, or `./.env`. If missing, walk the user through it (don't just point at a file): Apify token at console.apify.com/settings/integrations, OpenAI key at platform.openai.com/api-keys → add both to `${CLAUDE_SKILL_DIR}/.env`, tell them to paste it into that file (never into chat), then continue.
 Apify's free tier caps at **$5/month** — hits mid-run for anything beyond ~1 audit. For regular client audits (2-3/week), the Starter plan ($29/mo) is required.
 

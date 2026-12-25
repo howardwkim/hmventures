@@ -6,7 +6,7 @@ Python 3 stdlib only.
 
 Hybrid sourcing (cost optimization, added 2026-08-03):
   - aioverview + perplexity -> Apify actor (nFJndFXA5zjCTuudP)
-  - chatgpt -> OpenAI Responses API direct (gpt-5.6 + web_search tool) — ~$0.03-0.04/query
+  - chatgpt -> OpenAI Responses API direct (gpt-6.2-sol + web_search tool) — ~$0.08/query (one test query, 2026-12-24)
     vs Apify's chatgpt-result-scraped add-on (~$0.08+/event). Needs OPENAI_API_KEY.
 
 Tokens: APIFY_TOKEN and OPENAI_API_KEY from env vars, <skill>/.env, or ./.env.
@@ -28,7 +28,7 @@ if sys.platform == "win32":
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(os.getcwd(), "ai-visibility")
 ACTOR = "nFJndFXA5zjCTuudP"  # apify/google-search-scraper (AI Overview + Perplexity add-ons)
-OPENAI_MODEL = "gpt-5.6"
+OPENAI_MODEL = "gpt-6.2-sol"
 
 
 def load_env_var(name):

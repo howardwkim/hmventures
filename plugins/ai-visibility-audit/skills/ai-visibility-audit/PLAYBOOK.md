@@ -33,9 +33,9 @@ It asks for your brand + website and your category, then checks whether AI recom
 - **Apify (AI Overview + Perplexity):** on Starter tier, a full 24-query run costs roughly
   $0.40–$0.50 — much cheaper than the free-tier per-event rate. Don't extrapolate cost from a
   free-tier run.
-- **OpenAI (ChatGPT leg):** roughly $0.03–0.04/query direct via the Responses API, ~$0.75-1.00
-  for a full 24-query run.
-- **Blended total: ~$1.15–1.40 per 24-query audit.** At 2-3 audits/week that's ~$10-18/month in
+- **OpenAI (ChatGPT leg):** roughly $0.08/query direct via the Responses API, ~$2 for a full
+  24-query run (estimate based on one test query, 2026-12-24).
+- **Blended total: ~$2.40–2.50 per 24-query audit.** At 2-3 audits/week that's ~$21-33/month in
   API cost on top of the $29 Apify Starter base.
 - **Runs take a few minutes** — the AI engines (ChatGPT/Perplexity) are slow to answer. That's normal.
 - Requires **Python 3**.
